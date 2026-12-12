@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAMING GANG</title>
+<style>
+:root{color-scheme:dark;--bg:#080b14;--panel:#111827;--line:#26334d;--cyan:#35e6ff;--violet:#9b6cff;--muted:#9aa8c2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,Arial,sans-serif;color:#f5f7ff;background:radial-gradient(circle at 15% 10%,#182b4d 0,transparent 34%),radial-gradient(circle at 90% 80%,#29194b 0,transparent 32%),var(--bg)}
+.wrap{width:min(960px,92%);margin:auto;padding:28px 0 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px}.logo{font-weight:1000;letter-spacing:2px;font-size:clamp(22px,5vw,34px)}.logo span{color:var(--cyan)}.tag{color:var(--muted);font-size:13px}
+.panel{max-width:460px;margin:54px auto 0;padding:28px;border:1px solid var(--line);border-radius:22px;background:#0e1524ed;box-shadow:0 18px 70px #0008}
+h1{margin:0 0 8px;font-size:28px}p{color:var(--muted);line-height:1.5}.tabs{display:flex;gap:8px;margin:22px 0}.tabs button,.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer}.tabs button{flex:1;background:#1b263b;color:#cbd5e8}.tabs button.active,.btn.primary{background:linear-gradient(100deg,var(--cyan),#8c7bff);color:#06101b}
+label{display:block;margin:14px 0 6px;font-size:13px;color:#cbd5e8}input{width:100%;padding:13px 14px;border:1px solid #34425e;border-radius:10px;background:#080e1b;color:white;font-size:15px;outline:none}input:focus{border-color:var(--cyan)}.btn{width:100%;margin-top:20px}.small{font-size:12px}.error{color:#ff9292;min-height:20px;font-size:13px}.hidden{display:none!important}
+.dashboard{max-width:760px;margin:42px auto 0}.welcome{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:22px;border:1px solid var(--line);border-radius:18px;background:#101a2c}.welcome h1{font-size:25px}.logout{background:#26334b;color:white;border:1px solid #3b4b68;padding:10px 14px;border-radius:10px;cursor:pointer}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}.game{padding:20px;border:1px solid var(--line);border-radius:16px;background:#101827}.game .emoji{font-size:34px}.game h3{margin:8px 0}.game button{background:#263653;color:white;border:1px solid #3d5278;border-radius:9px;padding:10px 13px;cursor:pointer}
+.notice{max-width:760px;margin:20px auto 0;padding:14px 16px;border:1px solid #6b5527;background:#2b2414;border-radius:12px;color:#f4d99a;font-size:13px;line-height:1.45}
+footer{text-align:center;margin-top:36px;color:#7886a0;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><div class="logo">GAMING <span>GANG</span></div><div class="tag">YOUR GAME ZONE ⚡</div></header>
+ <section id="auth" class="panel">
+  <h1>Enter the arena.</h1><p>Create an account or log in. Guest access is disabled.</p>
+  <div class="tabs"><button id="loginTab" class="active" type="button">LOG IN</button><button id="signupTab" type="button">CREATE ACCOUNT</button></div>
+  <form id="authForm">
+   <div id="usernameWrap" class="hidden"><label for="username">Username</label><input id="username" autocomplete="username" maxlength="20" placeholder="Choose a gaming name"></div>
+   <label for="email">Email</label><input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+   <label for="password">Password</label><input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters">
+   <button class="btn primary" id="submitBtn" type="submit">LOG IN</button>
+   <div id="message" class="error" role="status"></div>
+  </form>
+  <p class="small">No Google sign-in. No email code. No guest mode.</p>
+ </section>
+ <section id="dashboard" class="dashboard hidden">
+  <div class="welcome"><div><div class="tag">ACCESS GRANTED</div><h1>Welcome, <span id="playerName"></span> ⚡</h1><p>Your gaming zone is ready.</p></div><button class="logout" id="logoutBtn">Log out</button></div>
+  <div class="games">
+   <article class="game"><div class="emoji">🎯</div><h3>Number Guess</h3><p>Guess the secret number from 1 to 20.</p><button id="guessBtn">Play</button><p id="guessResult" class="small"></p></article>
+   <article class="game"><div class="emoji">✊</div><h3>Rock Paper Scissors</h3><p>Challenge the computer.</p><button id="rpsBtn">Play</button><p id="rpsResult" class="small"></p></article>
+   <article class="game"><div class="emoji">⚡</div><h3>Quick Tap</h3><p>Test your reaction with a quick challenge.</p><button id="tapBtn">Start</button><p id="tapResult" class="small"></p></article>
+  </div>
+ </section>
+ <div class="notice"><strong>Important:</strong> This is a local preview. Accounts are saved only in this browser on this device; they are not shared across devices and this is not secure enough for a public website. To make real online accounts, this page must be connected to a secure backend such as Firebase Authentication and hosted on a website.</div>
+ <footer>GAMING GANG • PLAY FAIR • HAVE FUN</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let mode='login',currentUser=null;
+const readUsers=()=>{try{return JSON.parse(localStorage.getItem('gg_users')||'{}')}catch{return {}}};
+function setMode(next){mode=next;$('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');$('usernameWrap').classList.toggle('hidden',mode!=='signup');$('submitBtn').textContent=mode==='signup'?'CREATE ACCOUNT':'LOG IN';$('message').textContent='';$('password').autocomplete=mode==='signup'?'new-password':'current-password';}
+$('loginTab').onclick=()=>setMode('login');$('signupTab').onclick=()=>setMode('signup');
+async function hash(text){const bytes=new TextEncoder().encode(text);const digest=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+function showDashboard(user){currentUser=user;$('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('playerName').textContent=user.username;}
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();$('message').textContent='';const email=$('email').value.trim().toLowerCase(),password=$('password').value,username=$('username').value.trim();if(password.length<8){$('message').textContent='Use a password with at least 8 characters.';return;}const users=readUsers();if(mode==='signup'){if(!username){$('message').textContent='Choose a username.';return;}if(users[email]){$('message').textContent='An account with this email already exists.';return;}users[email]={username,passwordHash:await hash(password)};localStorage.setItem('gg_users',JSON.stringify(users));showDashboard(users[email]);}else{const user=users[email];if(!user||user.passwordHash!==await hash(password)){$('message').textContent='Email or password is incorrect.';return;}showDashboard(user);}});
+$('logoutBtn').onclick=()=>{currentUser=null;$('dashboard').classList.add('hidden');$('auth').classList.remove('hidden');$('authForm').reset();setMode('login');};
+$('guessBtn').onclick=()=>{const n=Math.floor(Math.random()*20)+1;const answer=prompt('Guess a number from 1 to 20:');if(answer===null)return;$('guessResult').textContent=Number(answer)===n?'🎉 Correct!':`The number was ${n}. Try again!`;};
+$('rpsBtn').onclick=()=>{const choices=['Rock','Paper','Scissors'];const player=prompt('Type rock, paper, or scissors:');if(!player)return;const p=player.trim().toLowerCase(),c=choices[Math.floor(Math.random()*3)].toLowerCase();$('rpsResult').textContent=!['rock','paper','scissors'].includes(p)?'Choose rock, paper, or scissors.':p===c?`Draw! Computer chose ${c}.`:((p==='rock'&&c==='scissors')||(p==='paper'&&c==='rock')||(p==='scissors'&&c==='paper'))?`You win! Computer chose ${c}.`:`Computer wins with ${c}.`;};
+$('tapBtn').onclick=()=>{$('tapResult').textContent='Tap the button again as fast as you can!';const start=performance.now();$('tapBtn').textContent='TAP NOW!';$('tapBtn').onclick=()=>{$('tapResult').textContent=`Reaction time: ${Math.round(performance.now()-start)} ms`;$('tapBtn').textContent='Play again';$('tapBtn').onclick=()=>{startTap();};};};
+function startTap(){const start=performance.now();$('tapResult').textContent='Tap now!';$('tapBtn').textContent='TAP NOW!';$('tapBtn').onclick=()=>{$('tapResult').textContent=`Reaction time: ${Math.round(performance.now()-start)} ms`;$('tapBtn').textContent='Play again';$('tapBtn').onclick=startTap;};}
+</script>
+</body></html>
